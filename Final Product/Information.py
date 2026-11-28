@@ -47,45 +47,45 @@ MediumWait = 45
 WeatherOptions = ["Sunny", "Hot", "Rainy"]
 
 # ---------- Rides ----------
-# base_wait: queue time in minutes at a normal crowd level
+# BaseWait: queue time in minutes at a normal crowd level
 # duration:  how long the ride itself takes in minutes
 # tags:      matched against the answers of the survey
 # indoor:    True if the ride (and its queue) is under a roof
 RideTags = ["thrill", "family", "kids", "water"]
 Rides = [
     {"name": "Mario Kart: Koopa's Challenge", "zone": "Super Nintendo World",
-     "tags": ["family"], "indoor": True, "base_wait": 90, "duration": 5},
+     "tags": ["family"], "indoor": True, "BaseWait": 90, "duration": 5},
     {"name": "Yoshi's Adventure", "zone": "Super Nintendo World",
-     "tags": ["kids", "family"], "indoor": False, "base_wait": 60, "duration": 5},
+     "tags": ["kids", "family"], "indoor": False, "BaseWait": 60, "duration": 5},
     {"name": "Mine Cart Madness", "zone": "Super Nintendo World",
-     "tags": ["thrill"], "indoor": False, "base_wait": 80, "duration": 4},
+     "tags": ["thrill"], "indoor": False, "BaseWait": 80, "duration": 4},
     {"name": "Power-Up Band Key Challenge", "zone": "Super Nintendo World",
-     "tags": ["kids", "family"], "indoor": False, "base_wait": 30, "duration": 10},
+     "tags": ["kids", "family"], "indoor": False, "BaseWait": 30, "duration": 10},
     {"name": "Harry Potter and the Forbidden Journey",
      "zone": "Wizarding World of Harry Potter",
-     "tags": ["thrill"], "indoor": True, "base_wait": 80, "duration": 5},
+     "tags": ["thrill"], "indoor": True, "BaseWait": 80, "duration": 5},
     {"name": "Flight of the Hippogriff", "zone": "Wizarding World of Harry Potter",
-     "tags": ["family"], "indoor": False, "base_wait": 50, "duration": 2},
+     "tags": ["family"], "indoor": False, "BaseWait": 50, "duration": 2},
     {"name": "Hogwarts Castle Tour", "zone": "Wizarding World of Harry Potter",
-     "tags": ["family", "kids"], "indoor": True, "base_wait": 10, "duration": 15},
+     "tags": ["family", "kids"], "indoor": True, "BaseWait": 10, "duration": 15},
     {"name": "Wand Studio", "zone": "Wizarding World of Harry Potter",
-     "tags": ["kids"], "indoor": True, "base_wait": 15, "duration": 10},
+     "tags": ["kids"], "indoor": True, "BaseWait": 15, "duration": 10},
     {"name": "The Flying Dinosaur", "zone": "Jurassic Park",
-     "tags": ["thrill"], "indoor": False, "base_wait": 75, "duration": 3},
+     "tags": ["thrill"], "indoor": False, "BaseWait": 75, "duration": 3},
     {"name": "Jurassic Park - The Ride", "zone": "Jurassic Park",
-     "tags": ["thrill", "water"], "indoor": False, "base_wait": 45, "duration": 7},
+     "tags": ["thrill", "water"], "indoor": False, "BaseWait": 45, "duration": 7},
     {"name": "Raptor Encounter", "zone": "Jurassic Park",
-     "tags": ["kids", "family"], "indoor": False, "base_wait": 25, "duration": 10},
+     "tags": ["kids", "family"], "indoor": False, "BaseWait": 25, "duration": 10},
     {"name": "Dino Splash Rapids", "zone": "Jurassic Park",
-     "tags": ["family", "water"], "indoor": False, "base_wait": 35, "duration": 7},
+     "tags": ["family", "water"], "indoor": False, "BaseWait": 35, "duration": 7},
     {"name": "Hollywood Dream - The Ride", "zone": "Hollywood",
-     "tags": ["thrill"], "indoor": False, "base_wait": 60, "duration": 3},
+     "tags": ["thrill"], "indoor": False, "BaseWait": 60, "duration": 3},
     {"name": "Space Fantasy - The Ride", "zone": "Hollywood",
-     "tags": ["thrill"], "indoor": True, "base_wait": 40, "duration": 5},
+     "tags": ["thrill"], "indoor": True, "BaseWait": 40, "duration": 5},
     {"name": "Sesame Street 4-D Movie Magic", "zone": "Hollywood",
-     "tags": ["kids", "family"], "indoor": True, "base_wait": 20, "duration": 20},
+     "tags": ["kids", "family"], "indoor": True, "BaseWait": 20, "duration": 20},
     {"name": "Minion Movie Coaster", "zone": "Hollywood",
-     "tags": ["family"], "indoor": True, "base_wait": 50, "duration": 5},
+     "tags": ["family"], "indoor": True, "BaseWait": 50, "duration": 5},
 ]
 
 # ---------- Everything else in the directory ----------

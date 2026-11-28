@@ -47,7 +47,7 @@ class Ride(Place):
         return False
 
     #Check the interest value of the ride by the customers
-    def count_interest(self,interests):
+    def CountInterest(self,interests):
         count = 0
         for tag in interests:
             if tag in self.tags:
@@ -58,20 +58,21 @@ class Ride(Place):
 class ParkGraph:
     def __init__(self):
         self.paths = {}
-    def add_zone(self,zone):
+
+    def AddZone(self,zone):
         if zone not in self.paths:
             self.paths[zone] = {}
 
-    def add_path(self, ZoneA, ZoneB, minutes):
-        self.add_zone(ZoneA)
-        self.add_zone(ZoneB)
+    def AddPath(self, ZoneA, ZoneB, minutes):
+        self.AddZone(ZoneA)
+        self.AddZone(ZoneB)
         self.paths[ZoneA][ZoneB] = minutes
         self.paths[ZoneB][ZoneA] = minutes
 
 #INSERT DJIKSTRA'S ALGORITHM
-    def shortest_path(self, start, end):
+    def ShortestPath(self, start, end):
         MinutesTo = {}
-        came_from = {}
+        CameFrom = {}
         for zone in self.paths:
             MinutesTo[zone] = float("inf")
         MinutesTo[start] = 0
@@ -90,29 +91,29 @@ class ParkGraph:
 
             # Step 3: update the neighbours of that zone.
             for neighbour in self.paths[current]:
-                new_minutes = MinutesTo[current] + self.paths[current][neighbour]
-                if new_minutes < MinutesTo[neighbour]:
-                    MinutesTo[neighbour] = new_minutes
-                    came_from[neighbour] = current
+                NewMinutes = MinutesTo[current] + self.paths[current][neighbour]
+                if NewMinutes < MinutesTo[neighbour]:
+                    MinutesTo[neighbour] = NewMinutes
+                    CameFrom[neighbour] = current
 
         # Walk backwards from the end to rebuild the path.
         path = [end]
         while path[0] != start:
-            path.insert(0, came_from[path[0]])
+            path.insert(0, CameFrom[path[0]])
         return MinutesTo[end], path
 
 class Park:
     def __init__(self):
         self.graph = ParkGraph()
         for zone in Information.Zones:
-            self.graph.add_zone(zone)
+            self.graph.AddZone(zone)
         for ZoneA, ZoneB, minutes in Information.Paths:
-            self.graph.add_path(ZoneA, ZoneB, minutes)
+            self.graph.AddPath(ZoneA, ZoneB, minutes)
 
         self.rides = []
         for item in Information.Rides:
             self.rides.append(Ride(item["name"], item["zone"], item["tags"],
-                                   item["indoor"], item["base_wait"], item["duration"]))
+                                   item["indoor"], item["BaseWait"], item["duration"]))
         self.places = list(self.rides)
         for item in Information.Places:
             self.places.append(Place(item["name"], item["zone"],
@@ -134,23 +135,21 @@ class Park:
                     matches.append(place)
         return matches
 
-    def find_ride(self, name):
+    def FindRide(self, name):
             for ride in self.rides:
                 if ride.name == name:
                     return ride
             return None
 
-    def sort_by_walk(self, places, from_zone):
+    def SortByWalk(self, places, FromZone):
         """Return a list of (minutes, place), nearest first."""
         pairs = []
         for place in places:
-            minutes, path = self.graph.shortest_path(from_zone, place.zone)
+            minutes, path = self.graph.ShortestPath(FromZone, place.zone)
             pairs.append((minutes, place))
 
-        def minutes_of(pair):
-            return pair[0]
-
-        return sorted(pairs, key=minutes_of)
+        #Ensures sorted gives the correct order
+        return sorted(pairs, key=lambda pair: pair[0])
 
 #The visitor's answers to the route survey
 class Preferences:
@@ -185,13 +184,12 @@ class RouteRecommender:
             return False
         if Prefs.AvoidWater and "water" in Ride.tags:
             return False
-        # Keep must-do rides, rides matching an interest, and keep
-        # everything if the visitor chose no interests.
+        # Keep must-do rides, rides matching an interest, and keep everything if the visitor chose no interests.
         if Ride.name in Prefs.Favourites:
             return True
         if len(Prefs.Interests) == 0:
             return True
-        return Ride.count_interest(Prefs.Interests) > 0
+        return Ride.CountInterest(Prefs.Interests) > 0
 
     #Higher score = better next ride
     def ScoreRide(self, Ride, Prefs, Walk, Wait, Weather):
@@ -199,7 +197,7 @@ class RouteRecommender:
         Score = 0
         if Ride.name in Prefs.Favourites:
             Score += Weights["favourite"]
-        Score += Weights["preference"] * Ride.count_interest(Prefs.Interests)
+        Score += Weights["preference"] * Ride.CountInterest(Prefs.Interests)
         if Ride.SuitsWeather(Weather):
             Score += Weights["weather"]
         # Time spent queueing and walking makes the score lower.
@@ -215,7 +213,7 @@ class RouteRecommender:
                 continue
             if not self.IsCandidate(Ride, Prefs, Weather):
                 continue
-            Walk, Path = self.Park.graph.shortest_path(FromZone, Ride.zone)
+            Walk, Path = self.Park.graph.ShortestPath(FromZone, Ride.zone)
             Wait = Ride.GetWaiting(Hour)
             Score = self.ScoreRide(Ride, Prefs, Walk, Wait, Weather)
             Options.append(RouteStep(Ride, Path, Walk, Wait, Score))
