@@ -1,16 +1,16 @@
-# data.py
+# Information.py
 # All the business data of the park lives in this one file.
 # If a wait time, walking time, weight or description changes, change it here only.
 # Note: the numbers (and some of the rides) are made up for this project,
 # they are not official USJ data.
 
-PARK_NAME = "Universal Studios Japan"
-ENTRANCE_ZONE = "Hollywood"
+ParkName = "Universal Studios Japan"
+EntranceZone = "Hollywood"
 
 # ---------- Zones (the nodes of the park graph) ----------
 # x, y: where the zone is drawn on the map (y gets bigger towards the back).
 # short: the label written on the map.
-ZONES = {
+Zones = {
     "Hollywood":                       {"x": 0, "y": 0, "short": "Hollywood"},
     "Jurassic Park":                   {"x": 4, "y": 3, "short": "Jurassic Park"},
     "Wizarding World of Harry Potter": {"x": 0.6, "y": 3.4, "short": "Wizarding World"},
@@ -21,7 +21,7 @@ ZONES = {
 # (zone A, zone B, minutes to walk). Paths work in both directions.
 # Not every zone is joined to every other zone: there is a lagoon in the
 # middle of the park, so visitors must walk around it.
-PATHS = [
+Paths = [
     ("Hollywood", "Jurassic Park", 13),
     ("Hollywood", "Wizarding World of Harry Potter", 11),
     ("Jurassic Park", "Super Nintendo World", 7),
@@ -31,28 +31,28 @@ PATHS = [
 # ---------- Crowd level ----------
 # How busy the park is at each hour (24-hour clock).
 # The wait time of a ride = its base wait x the multiplier for that hour.
-CROWD_BY_HOUR = {
+CrowdByHour = {
     9: 0.5, 10: 0.8, 11: 1.0, 12: 1.2, 13: 1.3, 14: 1.3,
     15: 1.2, 16: 1.0, 17: 0.9, 18: 0.7, 19: 0.5, 20: 0.4,
 }
-DEFAULT_HOUR = 12
+DefaultHour = 12
 
-# A wait up to SHORT_WAIT minutes is "short", up to MEDIUM_WAIT is "medium".
-SHORT_WAIT = 20
-MEDIUM_WAIT = 45
+# A wait up to ShortWait minutes is "short", up to MediumWait is "medium".
+ShortWait = 20
+MediumWait = 45
 
 # ---------- Weather ----------
 # In rain, outdoor rides are closed. On a hot day, indoor and water rides
 # are more comfortable, so they get a bonus in the route score.
-WEATHER_OPTIONS = ["Sunny", "Hot", "Rainy"]
+WeatherOptions = ["Sunny", "Hot", "Rainy"]
 
 # ---------- Rides ----------
 # base_wait: queue time in minutes at a normal crowd level
 # duration:  how long the ride itself takes in minutes
 # tags:      matched against the answers of the survey
 # indoor:    True if the ride (and its queue) is under a roof
-RIDE_TAGS = ["thrill", "family", "kids", "water"]
-RIDES = [
+RideTags = ["thrill", "family", "kids", "water"]
+Rides = [
     {"name": "Mario Kart: Koopa's Challenge", "zone": "Super Nintendo World",
      "tags": ["family"], "indoor": True, "base_wait": 90, "duration": 5},
     {"name": "Yoshi's Adventure", "zone": "Super Nintendo World",
@@ -90,35 +90,21 @@ RIDES = [
 
 # ---------- Everything else in the directory ----------
 # category decides where the place appears in the directory.
-CATEGORY_ICONS = {
-    "Rides": "🎢", "Food": "🍴", "Shops": "🛍️",
-    "Services": "🛎️", "Amenities": "🚻", "Emergency": "🚑",
+CategoryIcons = {
+    "Rides": "🎢", "Food": "🍴", "Services": "🛎️", "Emergency": "🚑",
 }
-PLACES = [
+Places = [
     # Food
     {"name": "Kinopio's Cafe", "zone": "Super Nintendo World", "category": "Food", "detail": "Themed cafe"},
     {"name": "Three Broomsticks", "zone": "Wizarding World of Harry Potter", "category": "Food", "detail": "British"},
     {"name": "Discovery Restaurant", "zone": "Jurassic Park", "category": "Food", "detail": "Western"},
     {"name": "Mel's Drive-In", "zone": "Hollywood", "category": "Food", "detail": "Burgers"},
-    # Shops
-    {"name": "Universal Studios Store", "zone": "Hollywood", "category": "Shops", "detail": "Park souvenirs"},
-    {"name": "1-UP Factory", "zone": "Super Nintendo World", "category": "Shops", "detail": "Nintendo goods"},
-    {"name": "Honeydukes", "zone": "Wizarding World of Harry Potter", "category": "Shops", "detail": "Sweets"},
-    {"name": "Ollivanders", "zone": "Wizarding World of Harry Potter", "category": "Shops", "detail": "Wands"},
-    {"name": "Jurassic Outfitters", "zone": "Jurassic Park", "category": "Shops", "detail": "Dinosaur goods"},
     # Services
     {"name": "Guest Services", "zone": "Hollywood", "category": "Services", "detail": "Tickets, questions, lost and found"},
     {"name": "Stroller & Wheelchair Rental", "zone": "Hollywood", "category": "Services", "detail": "Rental counter"},
     {"name": "Entrance Lockers", "zone": "Hollywood", "category": "Services", "detail": "Coin lockers"},
     {"name": "Hogsmeade Lockers", "zone": "Wizarding World of Harry Potter", "category": "Services", "detail": "Coin lockers"},
     {"name": "ATM", "zone": "Hollywood", "category": "Services", "detail": "Cash machine"},
-    # Amenities
-    {"name": "Hollywood Restroom", "zone": "Hollywood", "category": "Amenities", "detail": "Restroom"},
-    {"name": "Mushroom Kingdom Restroom", "zone": "Super Nintendo World", "category": "Amenities", "detail": "Restroom"},
-    {"name": "Jurassic Restroom", "zone": "Jurassic Park", "category": "Amenities", "detail": "Restroom"},
-    {"name": "Hogsmeade Restroom", "zone": "Wizarding World of Harry Potter", "category": "Amenities", "detail": "Restroom"},
-    {"name": "Family Services", "zone": "Hollywood", "category": "Amenities", "detail": "Baby care and nursing room"},
-    {"name": "Smoking Area", "zone": "Hollywood", "category": "Amenities", "detail": "Smoking area"},
     # Emergency
     {"name": "First Aid Centre", "zone": "Hollywood", "category": "Emergency", "detail": "Nurse on duty"},
     {"name": "First Aid Post", "zone": "Jurassic Park", "category": "Emergency", "detail": "Basic first aid"},
@@ -129,7 +115,7 @@ PLACES = [
 # The score of a ride = the things the visitor wants (added)
 #                     - the time it costs (subtracted).
 # A bigger weight makes that factor matter more.
-SCORE_WEIGHTS = {
+ScoreWeights = {
     "favourite": 100,    # the ride is on the visitor's must-do list
     "preference": 30,    # for every survey interest the ride matches
     "weather": 20,       # the ride is comfortable in today's weather
