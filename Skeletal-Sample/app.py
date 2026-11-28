@@ -28,13 +28,18 @@ st.markdown("""
 }
 .block-container { padding-top: 3.2rem; }
 
-/* The chat box (the container with key="chatbar") is fixed to the bottom
-   of the screen, so the page still opens at the top. */
-.block-container { padding-bottom: 7rem; }
-.st-key-chatbar {
-    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: min(480px, 100%); padding: 0.6rem 0.9rem 1.1rem; z-index: 100;
+/* The round chat icon (button w key="chat_open") floats in the bottom right corner of the page.
+Tapping it opens the chat. */
+.block-container { padding-bottom: 5rem; }
+.st-key-chat_open {
+    position: fixed; bottom: 1.2rem; z-index: 100; width: auto !important;
+    right: max(1rem, calc(50% - 240px + 1rem));
 }
+.st-key-chat_open button {
+    width: 3.4rem; height: 3.4rem; min-height: 0; padding: 0;
+    border-radius: 50%; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
 
 /* Game-style title lettering. */
 h3 {
@@ -209,14 +214,25 @@ def show_route_section(route):
 
 
 @st.dialog("💬 Park assistant")
-def show_chat():
-    """Show the last few chat messages in a pop-up."""
-    for message in st.session_state["messages"][-6:]:
-        st.chat_message(message["role"]).write(message["content"])
+def show_chat(route):
+    history = st.container(height=320)
+    question = st.chat_input("Ask the park assistant")
+    if question:
+        answer, source = assistant.get_reply(
+            question, st.session_state["messages"], park, st.session_state["zone"],
+            st.session_state["hour"], st.session_state["weather"],
+            st.session_state["preferences"], route)
+        st.session_state["messages"].append({"role": "user", "content": question})
+        st.session_state["messages"].append({"role": "assistant", "content": answer})
+
+    with history:
+        if len(st.session_state["messages"]) == 0:
+            st.caption("Ask a question to begin.")
+        for message in st.session_state["messages"]:
+            st.chat_message(message["role"]).write(message["content"])
     if not assistant.is_model_configured():
         st.caption("Offline helper: answers come from simple keyword rules.")
-
-
+        
 # ---------- Main page ----------
 show_header()
 # The Map / Route switch under the title.
@@ -235,13 +251,6 @@ if st.session_state["view"] == "Route":
 else:
     show_map_section()
 
-# The chat box stays at the bottom of the screen.
-question = st.container(key="chatbar").chat_input("Ask the park assistant")
-if question:
-    answer, source = assistant.get_reply(
-        question, st.session_state["messages"], park, st.session_state["zone"],
-        st.session_state["hour"], st.session_state["weather"],
-        st.session_state["preferences"], route)
-    st.session_state["messages"].append({"role": "user", "content": question})
-    st.session_state["messages"].append({"role": "assistant", "content": answer})
-    show_chat()
+if st.button(":material/chat_bubble_outline:", key="chat_open",
+             help="Ask the park assistant"):
+    show_chat(route)
