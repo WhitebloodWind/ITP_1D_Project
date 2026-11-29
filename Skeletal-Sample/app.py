@@ -213,8 +213,7 @@ def show_chat():
     """Show the last few chat messages in a pop-up."""
     for message in st.session_state["messages"][-6:]:
         st.chat_message(message["role"]).write(message["content"])
-    if not assistant.is_model_configured():
-        st.caption("Offline helper: answers come from simple keyword rules.")
+    st.caption("Offline helper: answers come from simple keyword rules.")
 
 
 # ---------- Main page ----------
