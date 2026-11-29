@@ -1,11 +1,11 @@
-import Information
+import database
 
 
 #Prints the waiting duration
 def WaitingTime(wait):
-    if wait <= Information.ShortWait:
+    if wait <= database.ShortWait:
         return "short"
-    elif wait <= Information.MediumWait:
+    elif wait <= database.MediumWait:
         return "medium"
     else:
         return "long"
@@ -30,7 +30,7 @@ class Ride(Place):
 
     #Gets the queue time in minutes
     def GetWaiting(self,hour):
-        return round(self.BaseWait * Information.CrowdByHour[hour])
+        return round(self.BaseWait * database.CrowdByHour[hour])
 
     #Check open state with weather
     def IsOpen(self,weather):
@@ -105,19 +105,19 @@ class ParkGraph:
 class Park:
     def __init__(self):
         self.graph = ParkGraph()
-        for zone in Information.Zones:
+        for zone in database.Zones:
             self.graph.AddZone(zone)
-        for ZoneA, ZoneB, minutes in Information.Paths:
+        for ZoneA, ZoneB, minutes in database.Paths:
             self.graph.AddPath(ZoneA, ZoneB, minutes)
 
         self.rides = []
-        for item in Information.Rides:
+        for item in database.Rides:
             self.rides.append(Ride(item["name"], item["zone"], item["tags"],
                                    item["indoor"], item["BaseWait"], item["duration"]))
         self.places = list(self.rides)
-        for item in Information.Places:
+        for item in database.MiscPlaces:
             self.places.append(Place(item["name"], item["zone"],
-                                     item["category"], item["detail"]))
+                                     item["category"], ""))
 
     def GetPlaces(self, category):
         matches = []
@@ -227,6 +227,8 @@ class RouteRecommender:
     def Recommend(self, Prefs, StartZone, Hour, Weather):
         # shortcut: waits use the starting hour for the whole route,
         # recompute per step if routes get longer than about an hour.
+        if Hour not in database.CrowdByHour:
+            return "Park is closed"
         Route = []
         DoneNames = []
         MinutesUsed = 0
