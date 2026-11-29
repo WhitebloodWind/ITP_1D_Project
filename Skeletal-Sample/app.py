@@ -214,6 +214,13 @@ def show_route_section(route):
 
 
 @st.dialog("💬 Park assistant")
+def show_chat():
+    """Show the last few chat messages in a pop-up."""
+    for message in st.session_state["messages"][-6:]:
+        st.chat_message(message["role"]).write(message["content"])
+    st.caption("Offline helper: answers come from simple keyword rules.")
+
+
 def show_chat(route):
     history = st.container(height=320)
     question = st.chat_input("Ask the park assistant")
