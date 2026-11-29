@@ -18,7 +18,7 @@ KEYWORDS = {
     "locker": "locker", "atm": "atm", "cash": "atm",
     "stroller": "stroller", "wheelchair": "wheelchair",
     "first aid": "Emergency", "hurt": "Emergency", "emergency": "Emergency",
-    "lost": "Emergency", "injur": "Emergency",
+    "lost": "Emergency", "injury": "Emergency",
 }
 
 # Words that are in many ride names, so they do not identify one ride.
