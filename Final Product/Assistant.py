@@ -1,17 +1,8 @@
-# assistant.py
-# The park chatbot. No Streamlit here; test it with:  python assistant.py
-#
-# Simple keyword rules answer from the park data. No internet or API needed.
-
 import database
 import Backend
 
-# Categories a keyword can point at: Rides plus every category in database.MiscPlaces.
 CATEGORIES = ["Rides"] + sorted({p["category"] for p in database.MiscPlaces})
 
-# Words in a question -> what to look for in the directory.
-# If the value is a category name, the whole category is used.
-# Otherwise the value is searched for in the place names and details.
 KEYWORDS = {
     "eat": "Food", "food": "Food", "hungry": "Food", "restaurant": "Food",
     "lunch": "Food", "dinner": "Food",
@@ -21,7 +12,6 @@ KEYWORDS = {
     "lost": "Emergency", "injury": "Emergency",
 }
 
-# Words that are in many ride names, so they do not identify one ride.
 COMMON_WORDS = ["ride", "park", "the", "and", "adventure", "flying"]
 
 
@@ -34,7 +24,6 @@ def mentions(question, word):
 
 
 def describe_route(route):
-    """Return the route as numbered lines of text."""
     lines = []
     number = 1
     for step in route:
@@ -45,10 +34,8 @@ def describe_route(route):
 
 
 def offline_reply(question, park, zone, hour, weather, preferences, route):
-    """Answer with simple keyword rules (no language model needed)."""
     question = question.lower()
 
-    # Rule 1: looking for a kind of place -> the nearest ones.
     for keyword in KEYWORDS:
         if mentions(question, keyword):
             target = KEYWORDS[keyword]
@@ -62,7 +49,6 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
                 lines.append(f"- {place.name} ({place.zone}), {minutes} min walk")
             return "\n".join(lines)
 
-    # Rule 2: asking about the route.
     if mentions(question, "route") or mentions(question, "plan") or mentions(question, "next"):
         if preferences is None:
             return "Open the Route tab and answer the short survey, then I can suggest a route."
@@ -70,7 +56,6 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
             return "No ride fits your time right now. Try more time in the Route tab."
         return "Your suggested route:\n" + describe_route(route)
 
-    # Rule 3: a ride is named -> its queue right now.
     lines = []
     for ride in park.rides:
         for word in ride.name.lower().replace("-", " ").replace(":", " ").split():
@@ -84,7 +69,6 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
     if len(lines) > 0:
         return f"At {hour}:00:\n" + "\n".join(lines)
 
-    # Rule 4: weather.
     if mentions(question, "weather") or mentions(question, "rain") or mentions(question, "hot"):
         if weather == "Rainy":
             return "It is rainy, so outdoor rides are closed. Indoor rides are still open."
@@ -92,7 +76,6 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
             return "It is hot, so I favour indoor and water rides in your route."
         return "It is sunny. All rides are open."
 
-    # Rule 5: queues in general -> the three shortest open queues.
     if mentions(question, "wait") or mentions(question, "queue") or mentions(question, "short"):
         open_rides = []
         for ride in park.rides:
@@ -117,7 +100,6 @@ def get_reply(question, history, park, zone, hour, weather, preferences, route):
     return answer, "offline"
 
 
-# ---------- Self-check ----------
 if __name__ == "__main__":
     test_park = Backend.Park()
     recommender = Backend.RouteRecommender(test_park, database.GraphWeights)

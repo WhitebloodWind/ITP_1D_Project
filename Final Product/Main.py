@@ -1,12 +1,3 @@
-# App.py
-# The Streamlit web app (user interface only), designed for a phone screen.
-# Run it with:  streamlit run App.py
-#
-# Problem: the park is huge, so visitors find it hard to plan and navigate.
-# Section 1 (Map)   - an interactive map that works like a directory.
-# Section 2 (Route) - a short survey, then a suggested route of rides.
-# The chat button in the corner opens the park assistant.
-
 import streamlit as st
 
 import Assistant
@@ -17,7 +8,7 @@ from Backend import (Park, Preferences, RouteRecommender,
 
 st.set_page_config(page_title=database.ParkName, page_icon="🎢", layout="centered")
 
-# Make the page as narrow as a phone, even on a laptop screen.
+# phone styling
 st.markdown("""
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap");
@@ -57,13 +48,11 @@ h3 {
 
 WAIT_ICONS = {"short": "🟢", "medium": "🟡", "long": "🔴"}
 
-# Backend's Place objects only keep ride tags in .info, so the shop / service
-# descriptions are looked up from database.MiscPlaces by name.
 PLACE_DETAILS = {}
 for item in database.MiscPlaces:
     PLACE_DETAILS[item["name"]] = item["detail"]
 
-# The park objects (see Backend.py).
+# The park objects
 park = Park()
 recommender = RouteRecommender(park, database.GraphWeights)
 
@@ -110,7 +99,6 @@ def show_conditions():
 
 
 def show_map_section():
-    """Section 1: the interactive map and directory."""
     zone = st.session_state["zone"]
     hour = st.session_state["hour"]
     weather = st.session_state["weather"]
@@ -119,7 +107,6 @@ def show_map_section():
     category = st.pills("Category", list(database.CategoryIcons.keys()), key="category",
                         format_func=add_icon, label_visibility="collapsed")
 
-    # Typing in the search box searches everything; otherwise show one category.
     if search_text.strip() != "":
         matches = park.search(search_text)
     elif category is None:
@@ -128,7 +115,6 @@ def show_map_section():
         matches = park.GetPlaces(category)
     nearest_first = park.SortByWalk(matches, zone)
 
-    # For every zone with a match, remember its icon and count the matches.
     match_icons = {}
     for minutes, place in nearest_first:
         if place.zone not in match_icons:
@@ -139,7 +125,6 @@ def show_map_section():
 
     if len(nearest_first) == 0:
         st.warning("Nothing found. Try another word.")
-    # The results scroll inside their own box, so the map stays on screen.
     with st.container(height=340):
         for minutes, place in nearest_first:
             with st.container(border=True):
@@ -149,7 +134,6 @@ def show_map_section():
                 if detail != "":
                     caption += f" · {detail}"
                 st.caption(caption)
-                # Rides also show their queue right now.
                 if place.category == "Rides":
                     if place.IsOpen(weather):
                         wait = place.GetWaiting(hour)
@@ -165,7 +149,6 @@ def show_survey():
     for ride in park.rides:
         ride_names.append(ride.name)
 
-    # Inside a form, nothing reruns until the button is pressed.
     with st.form("survey"):
         interests = st.pills("What do you enjoy?", database.RideTags, selection_mode="multi")
         favourites = st.multiselect("Must-do rides", ride_names)
@@ -181,7 +164,6 @@ def show_survey():
 
 
 def show_route_section(route):
-    """Section 2: the survey first, then the suggested route."""
     preferences = st.session_state["preferences"]
     if preferences is None:
         show_survey()
@@ -213,7 +195,6 @@ def show_route_section(route):
                        f"🎢 ride {step.Ride.duration} min")
         number += 1
 
-    # Explain every must-do ride that is not in the route.
     planned_names = []
     for step in route:
         planned_names.append(step.Ride.name)
@@ -234,7 +215,6 @@ def show_route_section(route):
 
 @st.dialog("💬 Park assistant")
 def show_chat(route):
-    """The chat pop-up: the conversation so far, then a box to ask a question."""
     history = st.container(height=320)
     question = st.chat_input("Ask the park assistant")
     if question:
@@ -253,20 +233,16 @@ def show_chat(route):
     st.caption("Offline helper: answers come from simple keyword rules.")
 
 
-# ---------- Main page ----------
+# Main page
 show_header()
-# The Map / Route switch under the title.
 st.segmented_control("Section", ["Map", "Route"], key="view",
                      label_visibility="collapsed", width="stretch")
 show_conditions()
 
-# Work out the route here so that the chatbot can also talk about it.
 route = []
 if st.session_state["preferences"] is not None:
     route = recommender.Recommend(st.session_state["preferences"], st.session_state["zone"],
                                   st.session_state["hour"], st.session_state["weather"])
-    # Recommend returns the text "Park is closed" instead of a list for an hour
-    # that is not in CrowdByHour.
     if isinstance(route, str):
         route = []
 
