@@ -1,6 +1,13 @@
 # database.py
 # All the park data lives here. Numbers are made up for this project, not official USJ data.
 
+ParkName = "Universal Studios Japan"
+EntranceZone = "Hollywood"
+
+CategoryIcons = {
+    "Rides": "🎢", "Food": "🍴", "Services": "🛎️", "Emergency": "🚑",
+}
+
 # Zone -> map position (y grows towards the back) and the short label shown on the map.
 Zones = {
     "Hollywood":                       {"x": 0,   "y": 0,   "short": "Hollywood"},
@@ -61,18 +68,18 @@ Rides = [
 
 # Non-ride places in the directory.
 MiscPlaces = [
-    {"name": "Kinopio's Cafe", "zone": "Super Nintendo World", "category": "Food"},
-    {"name": "Three Broomsticks", "zone": "Wizarding World of Harry Potter", "category": "Food"},
-    {"name": "Discovery Restaurant", "zone": "Jurassic Park", "category": "Food"},
-    {"name": "Mel's Drive-In", "zone": "Hollywood", "category": "Food"},
-    {"name": "Guest Services", "zone": "Hollywood", "category": "Services"},
-    {"name": "Stroller & Wheelchair Rental", "zone": "Hollywood", "category": "Services"},
-    {"name": "Entrance Lockers", "zone": "Hollywood", "category": "Services"},
-    {"name": "Hogsmeade Lockers", "zone": "Wizarding World of Harry Potter", "category": "Services"},
-    {"name": "ATM", "zone": "Hollywood", "category": "Services"},
-    {"name": "First Aid Centre", "zone": "Hollywood", "category": "Emergency"},
-    {"name": "First Aid Post", "zone": "Jurassic Park", "category": "Emergency"},
-    {"name": "Security Office", "zone": "Hollywood", "category": "Emergency"},
+    {"name": "Kinopio's Cafe", "zone": "Super Nintendo World", "category": "Food", "detail": "Themed cafe"},
+    {"name": "Three Broomsticks", "zone": "Wizarding World of Harry Potter", "category": "Food", "detail": "British"},
+    {"name": "Discovery Restaurant", "zone": "Jurassic Park", "category": "Food", "detail": "Western"},
+    {"name": "Mel's Drive-In", "zone": "Hollywood", "category": "Food", "detail": "Burgers"},
+    {"name": "Guest Services", "zone": "Hollywood", "category": "Services", "detail": "Tickets, questions, lost and found"},
+    {"name": "Stroller & Wheelchair Rental", "zone": "Hollywood", "category": "Services", "detail": "Rental counter"},
+    {"name": "Entrance Lockers", "zone": "Hollywood", "category": "Services", "detail": "Coin lockers"},
+    {"name": "Hogsmeade Lockers", "zone": "Wizarding World of Harry Potter", "category": "Services", "detail": "Coin lockers"},
+    {"name": "ATM", "zone": "Hollywood", "category": "Services", "detail": "Cash machine"},
+    {"name": "First Aid Centre", "zone": "Hollywood", "category": "Emergency", "detail": "Nurse on duty"},
+    {"name": "First Aid Post", "zone": "Jurassic Park", "category": "Emergency", "detail": "Basic first aid"},
+    {"name": "Security Office", "zone": "Hollywood", "category": "Emergency", "detail": "Lost child, security"},
 ]
 
 # Route recommender: factor -> weight. Score = wanted things (added) - time cost (subtracted).

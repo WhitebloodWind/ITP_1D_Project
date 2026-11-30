@@ -10,12 +10,12 @@
 import streamlit as st
 
 import Assistant
-import Information
+import database
 import MapView
 from Backend import (Park, Preferences, RouteRecommender,
                      GetRouteMinutes, WaitingTime)
 
-st.set_page_config(page_title=Information.ParkName, page_icon="🎢", layout="centered")
+st.set_page_config(page_title=database.ParkName, page_icon="🎢", layout="centered")
 
 # Make the page as narrow as a phone, even on a laptop screen.
 st.markdown("""
@@ -58,22 +58,22 @@ h3 {
 WAIT_ICONS = {"short": "🟢", "medium": "🟡", "long": "🔴"}
 
 # Backend's Place objects only keep ride tags in .info, so the shop / service
-# descriptions are looked up from Information.Places by name.
+# descriptions are looked up from database.MiscPlaces by name.
 PLACE_DETAILS = {}
-for item in Information.Places:
+for item in database.MiscPlaces:
     PLACE_DETAILS[item["name"]] = item["detail"]
 
 # The park objects (see Backend.py).
 park = Park()
-recommender = RouteRecommender(park, Information.ScoreWeights)
+recommender = RouteRecommender(park, database.GraphWeights)
 
 # st.session_state remembers values while the visitor taps around.
 DEFAULTS = {
     "view": "Map",                            # which section is open
     "category": "Rides",                      # which directory category is open
-    "zone": Information.EntranceZone,         # where the visitor is
-    "hour": Information.DefaultHour,          # what time it is
-    "weather": Information.WeatherOptions[0],
+    "zone": database.EntranceZone,         # where the visitor is
+    "hour": database.DefaultHour,          # what time it is
+    "weather": database.WeatherOptions[0],
     "preferences": None,                      # survey answers (None = not answered yet)
     "messages": [],                           # chat history
 }
@@ -83,11 +83,11 @@ for key in DEFAULTS:
 
 
 def add_icon(category):
-    return Information.CategoryIcons[category] + " " + category
+    return database.CategoryIcons[category] + " " + category
 
 
 def get_detail(place):
-    """Ride tags for rides, the description from Information.py for everything else."""
+    """Ride tags for rides, the description from database.py for everything else."""
     if place.info != "":
         return place.info
     return PLACE_DETAILS.get(place.name, "")
@@ -104,9 +104,9 @@ def show_conditions():
     weather = st.session_state["weather"]
     with st.expander(f"📍 {zone} · {hour}:00 · {weather}"):
         # key= links each widget to the value in st.session_state.
-        st.selectbox("I am at", list(Information.Zones.keys()), key="zone")
-        st.select_slider("Time of day (hour)", list(Information.CrowdByHour.keys()), key="hour")
-        st.radio("Weather", Information.WeatherOptions, key="weather", horizontal=True)
+        st.selectbox("I am at", list(database.Zones.keys()), key="zone")
+        st.select_slider("Time of day (hour)", list(database.CrowdByHour.keys()), key="hour")
+        st.radio("Weather", database.WeatherOptions, key="weather", horizontal=True)
 
 
 def show_map_section():
@@ -116,7 +116,7 @@ def show_map_section():
     weather = st.session_state["weather"]
     search_text = st.text_input("Search", placeholder="🔍 Search rides, food...",
                                 label_visibility="collapsed")
-    category = st.pills("Category", list(Information.CategoryIcons.keys()), key="category",
+    category = st.pills("Category", list(database.CategoryIcons.keys()), key="category",
                         format_func=add_icon, label_visibility="collapsed")
 
     # Typing in the search box searches everything; otherwise show one category.
@@ -132,7 +132,7 @@ def show_map_section():
     match_icons = {}
     for minutes, place in nearest_first:
         if place.zone not in match_icons:
-            match_icons[place.zone] = [Information.CategoryIcons[place.category], 0]
+            match_icons[place.zone] = [database.CategoryIcons[place.category], 0]
         match_icons[place.zone][1] += 1
     st.image(MapView.build_map_svg(zone, match_icons, []), width="stretch")
     st.caption("Cyan rings: you are here")
@@ -143,7 +143,7 @@ def show_map_section():
     with st.container(height=340):
         for minutes, place in nearest_first:
             with st.container(border=True):
-                st.markdown(f"{Information.CategoryIcons[place.category]} **{place.name}**")
+                st.markdown(f"{database.CategoryIcons[place.category]} **{place.name}**")
                 caption = f"{place.zone} · {minutes} min walk"
                 detail = get_detail(place)
                 if detail != "":
@@ -167,7 +167,7 @@ def show_survey():
 
     # Inside a form, nothing reruns until the button is pressed.
     with st.form("survey"):
-        interests = st.pills("What do you enjoy?", Information.RideTags, selection_mode="multi")
+        interests = st.pills("What do you enjoy?", database.RideTags, selection_mode="multi")
         favourites = st.multiselect("Must-do rides", ride_names)
         minutes_available = st.slider("Time you have (minutes)", 30, 480, 180, step=15)
         avoid_water = st.toggle("I don't want to get wet")

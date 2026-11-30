@@ -4,24 +4,24 @@
 # This file only decides how they LOOK.
 # The picture is written as SVG text (SVG is the drawing language of web pages).
 
-import Information
+import database
 
-# ---------- Colours, size, and how Information.py positions become pixels ----------
+# ---------- Colours, size, and how database.py positions become pixels ----------
 COLOUR_HERE = "#6fe3e1"      # cyan: where the visitor is
 COLOUR_GOLD = "#e8c66a"      # gold: search results and the suggested route
 COLOUR_PATH = "#8fa89f"      # normal walking paths
 COLOUR_TEXT = "#eef3ee"
 MAP_WIDTH = 420
 MAP_HEIGHT = 480
-MAP_SCALE = 75               # pixels for 1 unit of x or y in Information.Zones
+MAP_SCALE = 75               # pixels for 1 unit of x or y in database.Zones
 MAP_LEFT = 55                # pixel x of map position x = 0
 MAP_BOTTOM = 410             # pixel y of map position y = 0
 ZONE_RADIUS = 24
 
 
 def get_map_xy(zone):
-    """Turn a zone's map position in Information.py into pixels on the drawing."""
-    info = Information.Zones[zone]
+    """Turn a zone's map position in database.py into pixels on the drawing."""
+    info = database.Zones[zone]
     x = MAP_LEFT + info["x"] * MAP_SCALE
     y = MAP_BOTTOM - info["y"] * MAP_SCALE
     return x, y
@@ -29,7 +29,7 @@ def get_map_xy(zone):
 def name_goes_above(zone):
     """True if every path from this zone goes down the map (to a zone with a bigger pixel y)."""
     x, y = get_map_xy(zone)
-    for ZoneA, ZoneB, minutes in Information.Paths:
+    for ZoneA, ZoneB, minutes in database.Paths:
         if ZoneA == zone:
             other = ZoneB
         elif ZoneB == zone:
@@ -53,7 +53,7 @@ def build_map_svg(here, match_icons, route):
            f'<rect width="{MAP_WIDTH}" height="{MAP_HEIGHT}" rx="14" fill="#38514f"/>']
 
     # ---- Every walking path ----
-    for ZoneA, ZoneB, minutes in Information.Paths:
+    for ZoneA, ZoneB, minutes in database.Paths:
         x1, y1 = get_map_xy(ZoneA)
         x2, y2 = get_map_xy(ZoneB)
         svg.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{COLOUR_PATH}" '
@@ -71,7 +71,7 @@ def build_map_svg(here, match_icons, route):
                        f'stroke-width="4" stroke-linecap="round"/>')
 
     # ---- Walking minutes, written in the middle of each path (on top of the route) ----
-    for ZoneA, ZoneB, minutes in Information.Paths:
+    for ZoneA, ZoneB, minutes in database.Paths:
         x1, y1 = get_map_xy(ZoneA)
         x2, y2 = get_map_xy(ZoneB)
         mid_x = (x1 + x2) / 2
@@ -81,7 +81,7 @@ def build_map_svg(here, match_icons, route):
                    f'fill="{COLOUR_TEXT}">{minutes} min</text>')
 
     # ---- Every zone ----
-    for zone in Information.Zones:
+    for zone in database.Zones:
         x, y = get_map_xy(zone)
 
         if zone == here:
@@ -102,7 +102,7 @@ def build_map_svg(here, match_icons, route):
             name_y = y + ZONE_RADIUS + 18
         svg.append(f'<text x="{x}" y="{name_y}" text-anchor="middle" font-size="12"'
                    f' font-weight="bold" fill="{COLOUR_TEXT}" stroke="#38514f" stroke-width="4" '
-                   f'paint-order="stroke">{Information.Zones[zone]["short"].upper()}</text>')
+                   f'paint-order="stroke">{database.Zones[zone]["short"].upper()}</text>')
         
 # ---- Numbered stops of the route (several stops in one zone sit side by side) ----
     stops_in_zone = {}
