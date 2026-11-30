@@ -142,7 +142,6 @@ class Park:
             return None
 
     def SortByWalk(self, places, FromZone):
-        """Return a list of (minutes, place), nearest first."""
         pairs = []
         for place in places:
             minutes, path = self.graph.ShortestPath(FromZone, place.zone)
@@ -163,7 +162,7 @@ class Preferences:
 class RouteStep:
     def __init__(self, Ride, Path, Walk, Wait, Score):
         self.Ride = Ride
-        self.Path = Path          # zones walked through, start to finish
+        self.Path = Path
         self.Walk = Walk
         self.Wait = Wait
         self.Score = Score
@@ -171,8 +170,7 @@ class RouteStep:
     def TotalMinutes(self):
         return self.Walk + self.Wait + self.Ride.duration
 
-#The Ride Route Recommender (RRR): scores every ride, then keeps picking
-#the best-scoring ride that still fits in the time
+#The Ride Route Recommender (RRR): scores every ride
 class RouteRecommender:
     def __init__(self, Park, Weights):
         self.Park = Park
@@ -184,7 +182,7 @@ class RouteRecommender:
             return False
         if Prefs.AvoidWater and "water" in Ride.tags:
             return False
-        # Keep must-do rides, rides matching an interest, and keep everything if the visitor chose no interests.
+        # Prioritize must-do
         if Ride.name in Prefs.Favourites:
             return True
         if len(Prefs.Interests) == 0:
@@ -200,7 +198,6 @@ class RouteRecommender:
         Score += Weights["preference"] * Ride.CountInterest(Prefs.Interests)
         if Ride.SuitsWeather(Weather):
             Score += Weights["weather"]
-        # Time spent queueing and walking makes the score lower.
         Score -= Weights["queue"] * Wait
         Score -= Weights["walk"] * Walk
         return Score
@@ -225,8 +222,6 @@ class RouteRecommender:
 
     #Build the route: a list of RouteStep that fits the visitor's time
     def Recommend(self, Prefs, StartZone, Hour, Weather):
-        # shortcut: waits use the starting hour for the whole route,
-        # recompute per step if routes get longer than about an hour.
         if Hour not in database.CrowdByHour:
             return "Park is closed"
         Route = []
@@ -242,7 +237,7 @@ class RouteRecommender:
                     Chosen = Step
                     break
             if Chosen is None:
-                break   # nothing fits any more
+                break   
             Route.append(Chosen)
             DoneNames.append(Chosen.Ride.name)
             MinutesUsed += Chosen.TotalMinutes()

@@ -1,14 +1,12 @@
 # database.py
-# All the park data lives here. Numbers are made up for this project, not official USJ data.
-
-ParkName = "Universal Studios Japan"
+ParkName = "SUTD Universe Guide"
 EntranceZone = "Hollywood"
 
 CategoryIcons = {
     "Rides": "🎢", "Food": "🍴", "Services": "🛎️", "Emergency": "🚑",
 }
 
-# Zone -> map position (y grows towards the back) and the short label shown on the map.
+#Map position and short form
 Zones = {
     "Hollywood":                       {"x": 0,   "y": 0,   "short": "Hollywood"},
     "Jurassic Park":                   {"x": 4,   "y": 3,   "short": "Jurassic Park"},
@@ -16,7 +14,7 @@ Zones = {
     "Super Nintendo World":            {"x": 2.4, "y": 4.4, "short": "Nintendo World"},
 }
 
-# (Zone A, Zone B, walking minutes). Two-way. Lagoon in the middle, so not every pair is joined.
+#Duration between two zones
 Paths = [
     ("Hollywood", "Jurassic Park", 13),
     ("Hollywood", "Wizarding World of Harry Potter", 11),
@@ -24,13 +22,13 @@ Paths = [
     ("Wizarding World of Harry Potter", "Super Nintendo World", 6),
 ]
 
-# Hour (24h clock) -> waiting multiplier. Wait = BaseWait x multiplier.
+#Waiting multiplier for hours
 CrowdByHour = {
     9: 0.5, 10: 0.8, 11: 1.0, 12: 1.2, 13: 1.3, 14: 1.3,
     15: 1.2, 16: 1.0, 17: 0.9, 18: 0.7, 19: 0.5, 20: 0.4,
 }
 
-# tags: survey interests | indoor: under a roof | BaseWait / duration: minutes
+#Description for every ride
 Rides = [
     {"name": "Mario Kart: Koopa's Challenge", "zone": "Super Nintendo World",
      "tags": ["family"], "indoor": True, "BaseWait": 90, "duration": 5},
@@ -66,7 +64,7 @@ Rides = [
      "tags": ["family"], "indoor": True, "BaseWait": 50, "duration": 5},
 ]
 
-# Non-ride places in the directory.
+# Non-ride places
 MiscPlaces = [
     {"name": "Kinopio's Cafe", "zone": "Super Nintendo World", "category": "Food", "detail": "Themed cafe"},
     {"name": "Three Broomsticks", "zone": "Wizarding World of Harry Potter", "category": "Food", "detail": "British"},
@@ -82,24 +80,20 @@ MiscPlaces = [
     {"name": "Security Office", "zone": "Hollywood", "category": "Emergency", "detail": "Lost child, security"},
 ]
 
-# Route recommender: factor -> weight. Score = wanted things (added) - time cost (subtracted).
+#RRR weightage
 GraphWeights = {
-    "favourite": 100,    # on the visitor's must-do list
-    "preference": 30,    # per matching survey interest
-    "weather": 20,       # comfortable in today's weather
-    "queue": 1,          # per queue minute (subtracted)
-    "walk": 5,           # per walking minute (subtracted); high so the route finishes a zone before leaving it
+    "favourite": 100,    
+    "preference": 30,    
+    "weather": 20,       
+    "queue": 1,          
+    "walk": 5,           
 }
 
 ShortWait = 15
 MediumWait = 30
 
-
-# Hour used when the visitor doesn't pick one (must be a key of CrowdByHour).
 DefaultHour = 12
 
-# In rain, outdoor rides are closed. On a hot day, indoor and water rides get a score bonus.
 WeatherOptions = ["Sunny", "Hot", "Rainy"]
 
-# Interests the survey can match against a ride's tags.
 RideTags = ["thrill", "family", "kids", "water"]

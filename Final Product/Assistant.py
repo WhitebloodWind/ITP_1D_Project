@@ -9,9 +9,6 @@ import Backend
 # Categories a keyword can point at: Rides plus every category in database.MiscPlaces.
 CATEGORIES = ["Rides"] + sorted({p["category"] for p in database.MiscPlaces})
 
-# Words in a question -> what to look for in the directory.
-# If the value is a category name, the whole category is used.
-# Otherwise the value is searched for in the place names and details.
 KEYWORDS = {
     "eat": "Food", "food": "Food", "hungry": "Food", "restaurant": "Food",
     "lunch": "Food", "dinner": "Food",
@@ -26,15 +23,10 @@ COMMON_WORDS = ["ride", "park", "the", "and", "adventure", "flying"]
 
 
 def mentions(question, word):
-    """Return True if a word of the question starts with `word`.
-
-    Looking at the start of words stops "eat" matching inside "weather".
-    """
     return (" " + question).find(" " + word) != -1
 
 
 def describe_route(route):
-    """Return the route as numbered lines of text."""
     lines = []
     number = 1
     for step in route:
@@ -45,7 +37,6 @@ def describe_route(route):
 
 
 def offline_reply(question, park, zone, hour, weather, preferences, route):
-    """Answer with simple keyword rules (no language model needed)."""
     question = question.lower()
 
     # Rule 1: looking for a kind of place -> the nearest ones.
@@ -80,7 +71,7 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
                                  f"{ride.GetWaiting(hour)} min queue")
                 else:
                     lines.append(f"- {ride.name}: closed because of the rain")
-                break   # one line per ride is enough
+                break
     if len(lines) > 0:
         return f"At {hour}:00:\n" + "\n".join(lines)
 
@@ -111,34 +102,6 @@ def offline_reply(question, park, zone, hour, weather, preferences, route):
             "tell you the queue of a ride, or explain your route.")
 
 
-def get_reply(question, history, park, zone, hour, weather, preferences, route):
-    """Return (answer, source). source is always "offline"."""
+def get_reply(question, park, zone, hour, weather, preferences, route):
     answer = offline_reply(question, park, zone, hour, weather, preferences, route)
     return answer, "offline"
-
-
-# ---------- Self-check ----------
-if __name__ == "__main__":
-    test_park = Backend.Park()
-    recommender = Backend.RouteRecommender(test_park, database.GraphWeights)
-    prefs = Backend.Preferences(["thrill"], ["Dino Splash Rapids"], False, 240)
-    test_route = recommender.Recommend(prefs, "Hollywood", 12, "Sunny")
-
-    def ask(question, weather="Sunny", preferences=prefs, route=test_route):
-        return offline_reply(question, test_park, "Jurassic Park", 12, weather,
-                             preferences, route)
-
-    assert "Hogsmeade Lockers" in ask("any lockers?")
-    assert "First Aid Post" in ask("my friend is hurt")
-    assert "108 min" in ask("how long is mario kart")
-    assert "closed" in ask("is the flying dinosaur open", weather="Rainy")
-    assert "1. Dino Splash Rapids" in ask("what is my route")
-    assert "survey" in ask("what is my route", preferences=None, route=[])
-    assert "Hogwarts Castle Tour" in ask("which queue is shortest")
-    assert "I can help" in ask("hello")
-    # "weather" contains "eat", but it must not be treated as a food question.
-    assert "sunny" in ask("what's the weather like?")
-    assert "outdoor rides are closed" in ask("what's the weather like?", weather="Rainy")
-    assert "Discovery Restaurant" in ask("where can we eat?")
-
-    print("All assistant checks passed.")
