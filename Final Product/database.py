@@ -88,7 +88,7 @@ GraphWeights = {
     "preference": 30,    # per matching survey interest
     "weather": 20,       # comfortable in today's weather
     "queue": 1,          # per queue minute (subtracted)
-    "walk": 1,           # per walking minute (subtracted)
+    "walk": 5,           # per walking minute (subtracted); high so the route finishes a zone before leaving it
 }
 
 ShortWait = 15
